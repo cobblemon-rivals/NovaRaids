@@ -37,6 +37,7 @@ import me.unariginal.novaraids.data.players.PlayerRaidData;
 import me.unariginal.novaraids.handlers.custom.*;
 import me.unariginal.novaraids.raid.Raid;
 import me.unariginal.novaraids.raid.RaidPhase;
+import me.unariginal.novaraids.raid.RaidBallBinding;
 import me.unariginal.novaraids.rotation.RaidRotation;
 import me.unariginal.novaraids.utils.ContrabandUtils;
 import me.unariginal.novaraids.placeholders.ParseContext;
@@ -765,6 +766,10 @@ public class CobblemonEventHandler {
                             canThrow = false;
 
                             Raid raid = PlayerRaidCache.currentRaid(player);
+                            if (raid != null && !RaidBallBinding.canUseIn(customData.copyNbt(), raid)) {
+                                player.sendMessage(deserialize(MESSAGES.feedback.warnings.wrongRaidPokeball, parseContext));
+                                return TypedActionResult.fail(itemStack);
+                            }
                             if (raid != null && raid.phase == RaidPhase.CATCH) {
                                 if (customData.contains("raid_boss") && customData.contains("raid_category")) {
                                     String boss = customData.copyNbt().getString("raid_boss");

@@ -10,6 +10,7 @@ import me.unariginal.novaraids.data.categories.Category;
 import me.unariginal.novaraids.data.categories.bosses.Boss;
 import me.unariginal.novaraids.data.items.RaidBall;
 import me.unariginal.novaraids.placeholders.ParseContext;
+import me.unariginal.novaraids.raid.RaidBallBinding;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LoreComponent;
@@ -23,6 +24,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static me.unariginal.novaraids.config.ConfigManager.CONFIG;
 import static me.unariginal.novaraids.utils.TextUtils.deserialize;
@@ -146,6 +148,8 @@ public class RaidGivePokeballCommand {
             customData.putUuid("owner_uuid", player.getUuid());
             customData.putString("raid_boss", raidBoss);
             customData.putString("raid_category", raidCategory);
+            UUID bindingRaid = RaidBallBinding.bindingRaid();
+            if (bindingRaid != null) customData.putUuid(RaidBallBinding.RAID_UUID_KEY, bindingRaid);
 
             ballItem.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(customData));
             ballItem.set(DataComponentTypes.CUSTOM_NAME, itemName);

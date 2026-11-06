@@ -53,6 +53,8 @@ public class Config {
         public static class RaidBallSettings {
             public boolean raidBallsEnabled = true;
             public boolean playerLinkedRaidBalls = true;
+            /** Raid balls handed out by a raid's rewards or events only work in that same raid. */
+            public boolean raidLinkedRaidBalls = false;
             public Map<String, RaidBall> raidBalls = Map.of("default", new RaidBall());
         }
     }

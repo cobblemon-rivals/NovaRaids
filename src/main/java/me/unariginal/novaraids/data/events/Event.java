@@ -5,6 +5,7 @@ import me.unariginal.novaraids.NovaRaids;
 import me.unariginal.novaraids.config.ConfigManager;
 import me.unariginal.novaraids.config.LocationConfig;
 import me.unariginal.novaraids.raid.Raid;
+import me.unariginal.novaraids.raid.RaidBallBinding;
 import me.unariginal.novaraids.placeholders.ParseContext;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -55,18 +56,22 @@ public class Event {
             if (playerCommands == null) return;
             CommandManager cmdManager = Objects.requireNonNull(player.getServer()).getCommandManager();
             ServerCommandSource source = player.getServer().getCommandSource();
-            for (String command : playerCommands) {
-                cmdManager.executeWithPrefix(source, parse(command.replaceAll("%damage%", String.valueOf(damage)), ParseContext.builder().raid(raid).player(player).build()));
-            }
+            RaidBallBinding.runFor(raid, () -> {
+                for (String command : playerCommands) {
+                    cmdManager.executeWithPrefix(source, parse(command.replaceAll("%damage%", String.valueOf(damage)), ParseContext.builder().raid(raid).player(player).build()));
+                }
+            });
         }
 
         public void executeCommands(Raid raid, @Nullable Integer damage) {
             if (globalCommands == null) return;
             CommandManager cmdManager = Objects.requireNonNull(NovaRaids.INSTANCE.server).getCommandManager();
             ServerCommandSource source = NovaRaids.INSTANCE.server.getCommandSource();
-            for (String command : globalCommands) {
-                cmdManager.executeWithPrefix(source, parse(command.replaceAll("%damage%", String.valueOf(damage)), ParseContext.builder().raid(raid).build()));
-            }
+            RaidBallBinding.runFor(raid, () -> {
+                for (String command : globalCommands) {
+                    cmdManager.executeWithPrefix(source, parse(command.replaceAll("%damage%", String.valueOf(damage)), ParseContext.builder().raid(raid).build()));
+                }
+            });
         }
 
         public void playSounds(LocationConfig location) {

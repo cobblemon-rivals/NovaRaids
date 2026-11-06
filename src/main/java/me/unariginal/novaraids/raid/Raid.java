@@ -529,6 +529,10 @@ public class Raid {
     }
 
     public void handleRewards() {
+        RaidBallBinding.runFor(this, this::grantRewards);
+    }
+
+    private void grantRewards() {
         List<RewardDistribution> rewards = getRewardDistribution(boss, category, modifier);
         LinkedHashMap<UUID, Integer> leaderboard = getDamageLeaderboard();
 

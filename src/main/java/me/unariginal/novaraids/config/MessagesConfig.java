@@ -52,6 +52,7 @@ public class MessagesConfig {
             public String battleDuringRaid;
             public String notYourEncounter;
             public String notYourRaidPokeball;
+            public String wrongRaidPokeball;
             public String raidPokeballOutsideRaid;
             public String notCatchPhase;
             public String normalPokeball;

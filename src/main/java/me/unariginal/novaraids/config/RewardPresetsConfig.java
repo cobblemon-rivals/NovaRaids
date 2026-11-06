@@ -6,6 +6,7 @@ import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
 import com.cobblemon.mod.common.pokemon.*;
 import me.unariginal.novaraids.data.categories.bosses.Boss;
 import me.unariginal.novaraids.placeholders.ParseContext;
+import me.unariginal.novaraids.raid.RaidBallBinding;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -33,6 +34,7 @@ public class RewardPresetsConfig {
         @Override
         public void grantReward(ServerPlayerEntity player, Boss boss) {
             ItemStack reward = item.copyWithCount(new Random().nextInt(minCount, maxCount + 1));
+            RaidBallBinding.bind(reward);
             player.getInventory().offerOrDrop(reward);
         }
     }

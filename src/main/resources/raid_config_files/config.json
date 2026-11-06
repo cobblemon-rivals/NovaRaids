@@ -64,6 +64,7 @@
     "raid_ball_settings": {
       "raid_balls_enabled": true,
       "player_linked_raid_balls": true,
+      "raid_linked_raid_balls": false,
       "raid_balls": {
         "premier": {
           "pokeball_item": {
