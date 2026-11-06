@@ -2,6 +2,7 @@ package me.unariginal.novaraids.data.categories.bosses;
 
 import me.unariginal.novaraids.config.ConfigManager;
 import me.unariginal.novaraids.data.categories.Category;
+import me.unariginal.novaraids.rotation.RaidRotation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -26,7 +27,7 @@ public class Boss {
     public static @Nullable Boss getRandomBoss(@Nullable List<String> blacklist) {
         double totalWeight = 0;
         for (Boss boss : ConfigManager.BOSSES.values()) {
-            if (blacklist == null || !blacklist.contains(boss.bossId))
+            if ((blacklist == null || !blacklist.contains(boss.bossId)) && RaidRotation.isActive(boss))
                 totalWeight += boss.globalWeight;
         }
 
@@ -34,7 +35,7 @@ public class Boss {
             double randomWeight = new Random().nextDouble(totalWeight);
             totalWeight = 0;
             for (Boss boss : ConfigManager.BOSSES.values()) {
-                if (blacklist == null || !blacklist.contains(boss.bossId)) {
+                if ((blacklist == null || !blacklist.contains(boss.bossId)) && RaidRotation.isActive(boss)) {
                     totalWeight += boss.globalWeight;
                     if (randomWeight < totalWeight) {
                         return boss;
@@ -51,7 +52,7 @@ public class Boss {
 
         double totalWeight = 0;
         for (Boss boss : category.bosses.values()) {
-            if (blacklist == null || !blacklist.contains(boss.bossId))
+            if ((blacklist == null || !blacklist.contains(boss.bossId)) && RaidRotation.isActive(boss))
                 totalWeight += boss.categoryWeight;
         }
 
@@ -59,7 +60,7 @@ public class Boss {
             double randomWeight = new Random().nextDouble(totalWeight);
             totalWeight = 0;
             for (Boss boss : category.bosses.values()) {
-                if (blacklist == null || !blacklist.contains(boss.bossId)) {
+                if ((blacklist == null || !blacklist.contains(boss.bossId)) && RaidRotation.isActive(boss)) {
                     totalWeight += boss.categoryWeight;
                     if (randomWeight < totalWeight) {
                         return boss;

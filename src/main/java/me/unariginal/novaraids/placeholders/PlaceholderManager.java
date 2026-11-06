@@ -7,6 +7,7 @@ import me.unariginal.novaraids.placeholders.types.boss.*;
 import me.unariginal.novaraids.placeholders.types.categoryModifier.*;
 import me.unariginal.novaraids.placeholders.types.history.*;
 import me.unariginal.novaraids.placeholders.types.raid.*;
+import me.unariginal.novaraids.placeholders.types.rotation.*;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.util.List;
@@ -18,7 +19,10 @@ public class PlaceholderManager {
     public static PlaceholderAPIService placeholderAPIService;
 
     public static final List<ServerPlaceholder> serverPlaceholders = List.of(
-            new NovaRaidsPrefix()
+            new NovaRaidsPrefix(),
+            new RotationName(),
+            new RotationId(),
+            new RotationNext()
     );
 
     public static final List<RaidPlaceholder> raidPlaceholders = List.of(

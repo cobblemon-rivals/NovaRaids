@@ -1,0 +1,25 @@
+{
+  "enabled": false,
+  "expression": "0 0 12 ? * MON *",
+  "order": "sequential",
+  "announcement": "%prefix% <gold>The raid rotation has changed to <yellow>%rotation%</yellow>!",
+  "commands": [],
+  "rotations": [
+    {
+      "id": "week_1",
+      "name": "Week 1",
+      "bosses": [
+        "example_eevee"
+      ],
+      "categories": []
+    },
+    {
+      "id": "week_2",
+      "name": "Week 2",
+      "bosses": [],
+      "categories": [
+        "common"
+      ]
+    }
+  ]
+}

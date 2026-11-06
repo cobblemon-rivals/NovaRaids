@@ -15,7 +15,7 @@ import static me.unariginal.novaraids.config.ConfigManager.SCHEDULES;
 public class CronSchedule extends Schedule {
     public String expression;
     public transient ZonedDateTime nextExecution;
-    private final CronParser cronParser = new CronParser(
+    public static final CronParser CRON_PARSER = new CronParser(
             CronDefinitionBuilder.defineCron()
                     .withSeconds().and()
                     .withMinutes().and()
@@ -39,7 +39,7 @@ public class CronSchedule extends Schedule {
 
     public void setNextExecution(ZonedDateTime date) throws NoSuchElementException, IllegalArgumentException {
         try {
-            Cron cron = cronParser.parse(expression);
+            Cron cron = CRON_PARSER.parse(expression);
             ExecutionTime executionTime = ExecutionTime.forCron(cron);
             Optional<ZonedDateTime> nextExecution = executionTime.nextExecution(date);
             try {

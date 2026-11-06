@@ -26,6 +26,7 @@ public class RaidCommands {
                 .then(RaidWorldCommand.register())
                 .then(RaidDamageCommand.register())
                 .then(RaidScheduleCommand.register())
+                .then(RaidRotationCommand.register())
                 .then(RaidPlayerVisibilityCommand.register())
                 .then(RaidPokemonVisibilityCommand.register())
                 .then(RaidGenerateStatsCommand.register())

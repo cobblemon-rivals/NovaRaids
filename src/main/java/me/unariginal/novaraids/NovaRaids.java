@@ -9,6 +9,7 @@ import me.unariginal.novaraids.raid.Raid;
 import me.unariginal.novaraids.handlers.TickEventHandler;
 import me.unariginal.novaraids.handlers.WebhookHandler;
 import me.unariginal.novaraids.raid.RaidManager;
+import me.unariginal.novaraids.rotation.RaidRotation;
 import me.unariginal.novaraids.utils.Threading;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -105,6 +106,7 @@ public class NovaRaids implements ModInitializer {
 
     public static void reloadConfig() {
         load();
+        RaidRotation.initialize();
         if (INSTANCE.server != null && CONFIG.discordWebhook.enabled) {
             WebhookHandler.connectWebhook();
         }

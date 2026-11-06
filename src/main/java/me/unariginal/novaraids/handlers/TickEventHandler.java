@@ -15,6 +15,7 @@ import me.unariginal.novaraids.events.RaidEvents;
 import me.unariginal.novaraids.raid.Raid;
 import me.unariginal.novaraids.raid.RaidManager;
 import me.unariginal.novaraids.raid.RaidPhase;
+import me.unariginal.novaraids.rotation.RaidRotation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -43,6 +44,7 @@ public class TickEventHandler {
         executeTasks();
         fixPlayerPositions();
         fixPlayerPokemon();
+        RaidRotation.tick();
         scheduledRaids();
         attemptNextRaid();
 
@@ -325,18 +327,23 @@ public class TickEventHandler {
                 double totalWeight = 0.0;
                 for (ScheduleSection scheduleSection : schedule.bosses) {
                     if (scheduleSection instanceof ScheduleCategory scheduleCategory) {
-                        if (Category.getCategory(scheduleCategory.categoryId) != null) {
-                            totalWeight += scheduleCategory.weight;
-                        } else {
+                        Category category = Category.getCategory(scheduleCategory.categoryId);
+                        if (category == null) {
                             logError("Category " + scheduleCategory.categoryId + " does not exist. Skipping.");
+                        } else if (RaidRotation.hasActiveBoss(category, scheduleCategory.blacklistedBosses)) {
+                            totalWeight += scheduleCategory.weight;
                         }
                     } else if (scheduleSection instanceof ScheduleBoss scheduleBoss) {
-                        if (Boss.getBoss(scheduleBoss.bossId) != null) {
-                            totalWeight += scheduleBoss.weight;
-                        } else {
+                        Boss boss = Boss.getBoss(scheduleBoss.bossId);
+                        if (boss == null) {
                             logError("Boss " + scheduleBoss.bossId + " does not exist. Skipping.");
+                        } else if (RaidRotation.isActive(boss)) {
+                            totalWeight += scheduleBoss.weight;
                         }
                     }
+                }
+                if (totalWeight <= 0.0 && RaidRotation.isEnabled()) {
+                    logInfo("Skipping scheduled raid, no bosses in this schedule are in the current rotation.");
                 }
                 if (totalWeight > 0.0) {
                     double randomWeight = new Random().nextDouble(totalWeight);
@@ -344,7 +351,7 @@ public class TickEventHandler {
                     for (ScheduleSection scheduleSection : schedule.bosses) {
                         if (scheduleSection instanceof ScheduleCategory scheduleCategory) {
                             Category category = Category.getCategory(scheduleCategory.categoryId);
-                            if (category != null) {
+                            if (category != null && RaidRotation.hasActiveBoss(category, scheduleCategory.blacklistedBosses)) {
                                 totalWeight += scheduleCategory.weight;
                                 if (randomWeight < totalWeight) {
                                     Boss boss = Boss.getRandomBoss(category.categoryId, scheduleCategory.blacklistedBosses);
@@ -358,7 +365,7 @@ public class TickEventHandler {
                             }
                         } else if (scheduleSection instanceof ScheduleBoss scheduleBoss) {
                             Boss boss = Boss.getBoss(scheduleBoss.bossId);
-                            if (boss != null) {
+                            if (boss != null && RaidRotation.isActive(boss)) {
                                 totalWeight += scheduleBoss.weight;
                                 if (randomWeight < totalWeight) {
                                     RaidManager.queueRaid(boss, null, null, null, null);

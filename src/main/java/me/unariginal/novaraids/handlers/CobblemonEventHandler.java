@@ -37,6 +37,7 @@ import me.unariginal.novaraids.data.players.PlayerRaidData;
 import me.unariginal.novaraids.handlers.custom.*;
 import me.unariginal.novaraids.raid.Raid;
 import me.unariginal.novaraids.raid.RaidPhase;
+import me.unariginal.novaraids.rotation.RaidRotation;
 import me.unariginal.novaraids.utils.ContrabandUtils;
 import me.unariginal.novaraids.placeholders.ParseContext;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -596,6 +597,7 @@ public class CobblemonEventHandler {
                                 }
                                 availableRaids.addAll(category.bosses.values());
                             }
+                            availableRaids.removeIf(boss -> !RaidRotation.isActive(boss));
 
                             if (availableRaids.isEmpty()) {
                                 player.sendMessage(deserialize(MESSAGES.feedback.warnings.noBossesAvailable, parseContextBuilder.category(category).build()));

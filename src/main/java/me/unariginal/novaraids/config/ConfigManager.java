@@ -34,6 +34,8 @@ public class ConfigManager {
     public static Config CONFIG;
     public static SchedulesConfig SCHEDULES;
     public static MessagesConfig MESSAGES;
+    public static RotationsConfig ROTATIONS;
+    public static RotationsConfig.State ROTATION_STATE = new RotationsConfig.State();
 
     public static Map<String, LocationConfig> LOCATIONS;
     public static Map<String, BossbarConfig> BOSSBARS;
@@ -77,6 +79,7 @@ public class ConfigManager {
         fillMissingWithDefaults("config.json", null, false);
         fillMissingWithDefaults("schedules.json", null, false);
         fillMissingWithDefaults("messages.json", null, false);
+        fillMissingWithDefaults("rotations.json", null, false);
         fillMissingWithDefaults("guis/global_contraband.json", null, false);
         fillMissingWithDefaults("guis/category_contraband.json", null, false);
         fillMissingWithDefaults("guis/boss_contraband.json", null, false);
@@ -98,6 +101,8 @@ public class ConfigManager {
             SCHEDULES.zoneId = SCHEDULES.getTimezone();
         }
         MESSAGES = loadFile("messages.json", MessagesConfig.class);
+        ROTATIONS = loadFile("rotations.json", RotationsConfig.class);
+        loadRotationState();
 
         fillMissingWithDefaults("locations.json", null, true);
         LOCATIONS = loadMapFile("locations.json", LocationConfig.class);
@@ -148,6 +153,20 @@ public class ConfigManager {
 
     public static void loadQueue() {
         PERSISTENT_QUEUE = loadFile("persistent/queue.json", PersistentQueue.class);
+    }
+
+    public static void saveRotationState() {
+        File persistentFolder = new File(configDir, "persistent");
+        persistentFolder.mkdirs();
+        writeFile(new File(persistentFolder, "rotation.json"), gson.toJson(ROTATION_STATE));
+    }
+
+    public static void loadRotationState() {
+        RotationsConfig.State state = null;
+        if (new File(configDir, "persistent/rotation.json").exists()) {
+            state = loadFile("persistent/rotation.json", RotationsConfig.State.class);
+        }
+        ROTATION_STATE = state != null ? state : new RotationsConfig.State();
     }
 
     public static void saveRaid(RaidHistory raidHistory) {
@@ -234,6 +253,7 @@ public class ConfigManager {
         generateDefaultFile("config.json");
         generateDefaultFile("schedules.json");
         generateDefaultFile("messages.json");
+        generateDefaultFile("rotations.json");
         generateDefaultFile("locations.json");
         generateDefaultFile("bossbars.json");
         generateDefaultFile("reward_presets.json");
