@@ -16,11 +16,16 @@ import net.minecraft.server.command.ServerCommandSource;
 import static net.minecraft.server.command.CommandManager.literal;
 import static net.minecraft.server.command.CommandManager.argument;
 
+/**
+ * Permissions: novaraids.start allows "/raid start random [require_pass]". Picking the boss or the category needs
+ * novaraids.start.boss or novaraids.start.category, so staff with only novaraids.start can't choose what spawns.
+ */
 public class RaidStartCommand {
     public static LiteralArgumentBuilder<ServerCommandSource> register() {
         return literal("start")
                 .requires(Permissions.require("novaraids.start", 4))
                 .then(argument("boss", StringArgumentType.string())
+                        .requires(Permissions.require("novaraids.start.boss", 4))
                         .suggests(new BossSuggestions())
                         .executes(ctx -> {
                             Boss boss = Boss.getBoss(StringArgumentType.getString(ctx, "boss"));
@@ -62,6 +67,7 @@ public class RaidStartCommand {
                             return Command.SINGLE_SUCCESS;
                         })
                         .then(argument("category", StringArgumentType.string())
+                                .requires(Permissions.require("novaraids.start.category", 4))
                                 .suggests(new CategorySuggestions())
                                 .executes(ctx -> {
                                     Boss boss = Boss.getRandomBoss(StringArgumentType.getString(ctx, "category"), null);

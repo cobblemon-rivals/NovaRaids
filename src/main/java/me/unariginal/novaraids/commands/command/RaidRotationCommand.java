@@ -44,6 +44,10 @@ public class RaidRotationCommand {
         if (current != null) {
             if (current.bosses != null && !current.bosses.isEmpty()) source.sendMessage(deserialize("<gray> Bosses: <white>" + String.join(", ", current.bosses)));
             if (current.categories != null && !current.categories.isEmpty()) source.sendMessage(deserialize("<gray> Categories: <white>" + String.join(", ", current.categories)));
+            if (current.rewardOverrides != null) {
+                if (current.rewardOverrides.pools != null) current.rewardOverrides.pools.forEach((from, to) -> source.sendMessage(deserialize("<gray> Reward pool: <white>" + from + " <gray>-> <white>" + to)));
+                if (current.rewardOverrides.presets != null) current.rewardOverrides.presets.forEach((from, to) -> source.sendMessage(deserialize("<gray> Reward preset: <white>" + from + " <gray>-> <white>" + to)));
+            }
         }
         source.sendMessage(deserialize("<gold>Next rotation: <yellow>" + RaidRotation.formatTime(RaidRotation.getNextRotation()) + " <gray>(<i>" + ROTATIONS.expression + "<!i>, " + ROTATIONS.order + ")"));
         return Command.SINGLE_SUCCESS;

@@ -7,6 +7,7 @@ import com.cobblemon.mod.common.pokemon.*;
 import me.unariginal.novaraids.data.categories.bosses.Boss;
 import me.unariginal.novaraids.placeholders.ParseContext;
 import me.unariginal.novaraids.raid.RaidBallBinding;
+import me.unariginal.novaraids.rotation.RaidRotation;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -64,6 +65,6 @@ public class RewardPresetsConfig {
     }
 
     public static Reward getReward(String id) {
-        return ConfigManager.REWARD_PRESETS.get(id);
+        return ConfigManager.REWARD_PRESETS.get(RaidRotation.resolveRewardPreset(id));
     }
 }

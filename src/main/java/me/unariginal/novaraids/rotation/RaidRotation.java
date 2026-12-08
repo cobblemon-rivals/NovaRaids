@@ -85,10 +85,11 @@ public final class RaidRotation {
         ZonedDateTime now = ZonedDateTime.now(zone());
         Rotation current = getRotation(ROTATION_STATE.currentRotation);
         if (current == null) {
+            Rotation start = isWeekOfYear() ? rotationForWeek(now) : ROTATIONS.rotations.getFirst();
             if (ROTATION_STATE.currentRotation != null) {
-                logError("Saved raid rotation '" + ROTATION_STATE.currentRotation + "' no longer exists. Starting from the first rotation.");
+                logError("Saved raid rotation '" + ROTATION_STATE.currentRotation + "' no longer exists. Starting from rotation '" + start.id + "'.");
             }
-            setRotation(ROTATIONS.rotations.getFirst(), false);
+            setRotation(start, false);
             return;
         }
 
@@ -109,13 +110,14 @@ public final class RaidRotation {
         checkTimer = 20;
 
         if (!ZonedDateTime.now(zone()).isBefore(nextRotation)) {
-            advance();
+            Rotation next = pickNext(true);
+            setRotation(next, next != getCurrent());
         }
     }
 
-    /** Moves to the next rotation (per the configured order) and announces it. */
+    /** Moves to the next rotation in the list (or a random one) and announces it. Used by /raid rotation next. */
     public static Rotation advance() {
-        Rotation next = pickNext();
+        Rotation next = pickNext(false);
         setRotation(next, true);
         return next;
     }
@@ -131,9 +133,15 @@ public final class RaidRotation {
         if (announce) announce(rotation);
     }
 
-    private static Rotation pickNext() {
+    /** @param scheduled true when the cron schedule fired, false when an admin skips ahead manually. */
+    private static Rotation pickNext(boolean scheduled) {
         List<Rotation> rotations = ROTATIONS.rotations;
         Rotation current = getRotation(ROTATION_STATE.currentRotation);
+
+        // Reading the calendar also catches up correctly after downtime that spans several rotations.
+        if (scheduled && isWeekOfYear()) {
+            return rotationForWeek(ZonedDateTime.now(zone()));
+        }
 
         if ("random".equalsIgnoreCase(ROTATIONS.order)) {
             List<Rotation> options = new ArrayList<>(rotations);
@@ -174,11 +182,50 @@ public final class RaidRotation {
                 .replace("%rotation%", rotation.displayName());
     }
 
+    /** Swaps a reward pool id for the current rotation's override, if it has one. */
+    public static String resolveRewardPool(String id) {
+        Rotation current = getCurrent();
+        if (current == null || current.rewardOverrides == null) return id;
+        return override(current.rewardOverrides.pools, id);
+    }
+
+    /** Swaps a reward preset id for the current rotation's override, if it has one. */
+    public static String resolveRewardPreset(String id) {
+        Rotation current = getCurrent();
+        if (current == null || current.rewardOverrides == null) return id;
+        return override(current.rewardOverrides.presets, id);
+    }
+
+    private static String override(@Nullable Map<String, String> overrides, String id) {
+        if (overrides == null || id == null) return id;
+        return overrides.getOrDefault(id, id);
+    }
+
+    private static boolean isWeekOfYear() {
+        return "week_of_year".equalsIgnoreCase(ROTATIONS.order);
+    }
+
+    /**
+     * The rotation for the week containing {@code time}. A week starts when the expression fires, and the
+     * Nth firing in a calendar year (e.g. the Nth Monday) is week N, which uses the Nth rotation in the list.
+     */
+    private static Rotation rotationForWeek(ZonedDateTime time) {
+        ExecutionTime executionTime = executionTime();
+        // The extra second keeps a check made exactly at the change time in the new week.
+        ZonedDateTime weekStart = executionTime == null ? time : executionTime.lastExecution(time.plusSeconds(1)).orElse(time);
+        int week = (weekStart.getDayOfYear() - 1) / 7 + 1;
+        List<Rotation> rotations = ROTATIONS.rotations;
+        return rotations.get(Math.min(week, rotations.size()) - 1);
+    }
+
     private static @Nullable ZonedDateTime computeNext(ZonedDateTime from) {
+        ExecutionTime executionTime = executionTime();
+        return executionTime == null ? null : executionTime.nextExecution(from).orElse(null);
+    }
+
+    private static @Nullable ExecutionTime executionTime() {
         try {
-            return ExecutionTime.forCron(CronSchedule.CRON_PARSER.parse(ROTATIONS.expression))
-                    .nextExecution(from)
-                    .orElse(null);
+            return ExecutionTime.forCron(CronSchedule.CRON_PARSER.parse(ROTATIONS.expression));
         } catch (IllegalArgumentException e) {
             logError("Raid rotation expression '" + ROTATIONS.expression + "' is invalid, rotations will not advance automatically! " + e.getMessage());
             return null;
@@ -205,7 +252,19 @@ public final class RaidRotation {
                     if (Category.getCategory(categoryId) == null) logError("Raid rotation '" + rotation.id + "' lists category '" + categoryId + "', which does not exist.");
                 }
             }
+            if (rotation.rewardOverrides != null) {
+                validateOverrides(rotation, "pool", rotation.rewardOverrides.pools, REWARD_POOLS);
+                validateOverrides(rotation, "preset", rotation.rewardOverrides.presets, REWARD_PRESETS);
+            }
         }
+    }
+
+    private static void validateOverrides(Rotation rotation, String kind, @Nullable Map<String, String> overrides, @Nullable Map<String, ?> existing) {
+        if (overrides == null || existing == null) return;
+        overrides.forEach((from, to) -> {
+            if (!existing.containsKey(from)) logError("Raid rotation '" + rotation.id + "' overrides reward " + kind + " '" + from + "', which does not exist.");
+            if (!existing.containsKey(to)) logError("Raid rotation '" + rotation.id + "' replaces reward " + kind + " '" + from + "' with '" + to + "', which does not exist.");
+        });
     }
 
     private static boolean containsIgnoreCase(@Nullable List<String> list, @Nullable String value) {

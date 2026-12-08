@@ -2,6 +2,7 @@ package me.unariginal.novaraids.config;
 
 import me.unariginal.novaraids.data.categories.bosses.Boss;
 import me.unariginal.novaraids.placeholders.ParseContext;
+import me.unariginal.novaraids.rotation.RaidRotation;
 import me.unariginal.novaraids.utils.TextUtils;
 import net.minecraft.server.network.ServerPlayerEntity;
 
@@ -75,6 +76,6 @@ public class RewardPoolsConfig {
     }
 
     public static RewardPool getRewardPool(String id) {
-        return ConfigManager.REWARD_POOLS.get(id);
+        return ConfigManager.REWARD_POOLS.get(RaidRotation.resolveRewardPool(id));
     }
 }
